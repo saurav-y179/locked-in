@@ -1,8 +1,13 @@
 export const DAY = 86400000;
 export const BLOCK = 25 * 60000;
-export const START = Date.UTC(2026, 10, 28);
+// 07:00 IST is 01:30 UTC throughout the challenge.
+const RESET_OFFSET = 90 * 60000;
+const ORIGINAL_START = Date.UTC(2026, 10, 28);
+export const START = ORIGINAL_START + RESET_OFFSET;
 export const END = START + 105 * DAY;
-export const dateKey = ms => new Date(ms).toISOString().slice(0, 10);
+const utcDate = ms => new Date(ms).toISOString().slice(0, 10);
+export const dateKey = ms => utcDate(ms - RESET_OFFSET);
+export const dayOpening = key => Date.parse(key) + RESET_OFFSET;
 export const fresh = () => ({version: 1, start: dateKey(START), off: [], days: {}, active: null});
 export const potential = d => 10000 * Math.expm1(0.02 * d) / Math.expm1(2);
 export const weight = d => potential(d) - potential(d - 1);
@@ -26,17 +31,17 @@ export function calendar(s) {
 export function validate(s) {
   if (!s || s.version !== 1 || s.start !== dateKey(START) || !Array.isArray(s.off) ||
       s.off.length > 5 || new Set(s.off).size !== s.off.length || !s.days || typeof s.days !== 'object' ||
-      Array.isArray(s.days) || !(s.active === null || (Number.isSafeInteger(s.active) && s.active >= START && s.active < END))) {
+      Array.isArray(s.days) || !(s.active === null || (Number.isSafeInteger(s.active) && s.active >= ORIGINAL_START && s.active < END))) {
     throw new Error('This file does not contain a compatible challenge record.');
   }
   for (const key of s.off) {
-    const ms = Date.parse(key);
+    const ms = dayOpening(key);
     if (!(ms >= START && ms < END) || dateKey(ms) !== key) throw new Error('Invalid off-day in this record.');
   }
   const allowed = new Set(calendar(s).map(r => r.key));
   for (const [key, ends] of Object.entries(s.days)) {
     if (!allowed.has(key) || !Array.isArray(ends) || ends.length > 16 ||
-        !ends.every((end, i) => Number.isSafeInteger(end) && dateKey(end) === key && end >= START + BLOCK && (!i || end - ends[i-1] >= BLOCK))) {
+        !ends.every((end, i) => Number.isSafeInteger(end) && (dateKey(end) === key || utcDate(end) === key) && end >= ORIGINAL_START + BLOCK && (!i || end - ends[i-1] >= BLOCK))) {
       throw new Error('Invalid block history in this record.');
     }
   }
@@ -45,7 +50,8 @@ export function validate(s) {
 export function settle(s, now) {
   if (s.active === null || now < s.active + BLOCK) return;
   const end = s.active + BLOCK;
-  const key = dateKey(end);
+  // Preserve a timer started during the original opening morning.
+  const key = dateKey(Math.max(START, end));
   const row = calendar(s).find(r => r.key === key);
   if (row && row.b < 16) {
     const ends = s.days[key] ||= [];
@@ -54,7 +60,7 @@ export function settle(s, now) {
   s.active = null;
 }
 export function eligible(s, now) {
-  if (now < START) return 'Opens at 5:30 a.m. IST';
+  if (now < START) return 'Opens at 7:00 a.m. IST';
   const rows = calendar(s);
   const today = rows.find(r => r.key === dateKey(now));
   if (!today) return s.off.includes(dateKey(now)) ? 'Off-day booked' : 'Challenge complete';
@@ -71,9 +77,9 @@ export function startBlock(s, now) {
   s.active = now;
 }
 export function toggleOff(s, key, now, book) {
-  const t = Date.parse(key);
+  const t = dayOpening(key);
   if (!Number.isFinite(t) || dateKey(t) !== key || t < START || t >= END || t <= now) {
-    throw new Error('Choose a challenge day before its 5:30 a.m. IST opening.');
+    throw new Error('Choose a challenge day before its 7:00 a.m. IST opening.');
   }
   if (!book) { s.off = s.off.filter(k => k !== key); return; }
   if (s.off.includes(key)) return;

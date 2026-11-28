@@ -1,5 +1,5 @@
-import {DAY, BLOCK, START, END, dateKey, fresh, validate, calendar, settle, eligible, startBlock, toggleOff, summary, dayScore, potential, weight} from './engine.js?v=0b736f193e';
-import {PrivateLog} from './github.js?v=32e0b309ff';
+import {DAY, BLOCK, START, END, dateKey, dayOpening, fresh, validate, calendar, settle, eligible, startBlock, toggleOff, summary, dayScore, potential, weight} from './engine.js?v=3c0f7c6dfa';
+import {PrivateLog} from './github.js?v=87376c1ecb';
 const $ = id => document.getElementById(id);
 const STATE = 'locked-in.2026-11-28.state', REPO = 'locked-in.2026-11-28.repository';
 const fmt = (n, digits = 2) => n.toLocaleString('en-IN', {maximumFractionDigits: digits});
@@ -23,8 +23,8 @@ function paint(now = Date.now(), force = false) {
     lastSignature = signature;
     const s = summary(state, now), day = s.today, count = day?.b || 0;
     const upcoming = now < START, off = state.off.includes(dateKey(now)), left = Math.min(105, Math.max(0, Math.ceil((END-now)/DAY)));
-    const date = stamp(upcoming ? START : now, {weekday:'short', day:'numeric', month:'long', year:'numeric'});
-    $('day-date').textContent = date + (upcoming ? ' · Day 1 opens at 5:30 a.m. IST' : day ? ' · Working day ' + day.d + ' of 100' : off ? ' · Reserved off-day' : ' · Scored challenge complete');
+    const date = stamp(upcoming ? START : dayOpening(dateKey(now)), {weekday:'short', day:'numeric', month:'long', year:'numeric'});
+    $('day-date').textContent = date + (upcoming ? ' · Day 1 opens at 7:00 a.m. IST' : day ? ' · Working day ' + day.d + ' of 100' : off ? ' · Reserved off-day' : ' · Scored challenge complete');
     $('days-left').textContent = left;
     $('tally').textContent = count;
     $('tiles').replaceChildren(...Array.from({length:16}, (_,i) => {
@@ -63,10 +63,10 @@ function paint(now = Date.now(), force = false) {
     draw(s);
     const booked = state.off.slice().sort();
     $('off-list').replaceChildren(...booked.map(k => {
-      const li = document.createElement('li'); li.textContent = stamp(Date.parse(k),{weekday:'short',month:'short',day:'numeric'});
-      if(Date.parse(k) > now){const btn=document.createElement('button');btn.className='thin';btn.textContent='Release';btn.dataset.key=k;li.append(btn);}return li;
+      const li = document.createElement('li'); li.textContent = stamp(dayOpening(k),{weekday:'short',month:'short',day:'numeric'});
+      if(dayOpening(k) > now){const btn=document.createElement('button');btn.className='thin';btn.textContent='Release';btn.dataset.key=k;li.append(btn);}return li;
     }));
-    const earliest = Math.max(START, Date.parse(dateKey(now)) + DAY);
+    const earliest = Math.max(START, dayOpening(dateKey(now)) + DAY);
     const latest = END - DAY;
     $('off-date').min = dateKey(earliest); $('off-date').max = dateKey(latest);
     if (!$('off-date').value || $('off-date').value < $('off-date').min) $('off-date').value = $('off-date').min;
@@ -85,7 +85,7 @@ function paint(now = Date.now(), force = false) {
   $('timer').textContent = duration(remaining);
   $('dial').style.setProperty('--left', (remaining/BLOCK*100) + '%');
   $('timer-status').textContent = running ? remaining > 0 ? 'Focusing' : 'Finishing' : now < START ? 'Scheduled' : reason || 'Ready';
-  $('start-text').textContent = needsToken ? 'Reconnect private log' : running ? 'Block in progress' : reason === 'Opens at 5:30 a.m. IST' ? 'Opens at 5:30 a.m.' : reason || 'Start focus block';
+  $('start-text').textContent = needsToken ? 'Reconnect private log' : running ? 'Block in progress' : reason === 'Opens at 7:00 a.m. IST' ? 'Opens at 7:00 a.m.' : reason || 'Start focus block';
   $('start').disabled = busy || (!needsToken && (running || !!reason));
   $('cancel').hidden = !running || remaining === 0 || needsToken;
   let note = now < START ? 'First session opens on 28 November.' : reason === 'Day complete' ? '16 of 16 recorded. Extra work is yours.' : 'Each focus block runs for 25 minutes.';
