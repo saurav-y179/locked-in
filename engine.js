@@ -2,8 +2,7 @@ export const DAY = 86400000;
 export const BLOCK = 25 * 60000;
 // 07:00 IST is 01:30 UTC throughout the challenge.
 const RESET_OFFSET = 90 * 60000;
-const ORIGINAL_START = Date.UTC(2026, 10, 28);
-export const START = ORIGINAL_START + RESET_OFFSET;
+export const START = Date.UTC(2026, 10, 29) + RESET_OFFSET;
 export const END = START + 105 * DAY;
 const utcDate = ms => new Date(ms).toISOString().slice(0, 10);
 export const dateKey = ms => utcDate(ms - RESET_OFFSET);
@@ -31,7 +30,7 @@ export function calendar(s) {
 export function validate(s) {
   if (!s || s.version !== 1 || s.start !== dateKey(START) || !Array.isArray(s.off) ||
       s.off.length > 5 || new Set(s.off).size !== s.off.length || !s.days || typeof s.days !== 'object' ||
-      Array.isArray(s.days) || !(s.active === null || (Number.isSafeInteger(s.active) && s.active >= ORIGINAL_START && s.active < END))) {
+      Array.isArray(s.days) || !(s.active === null || (Number.isSafeInteger(s.active) && s.active >= START && s.active < END))) {
     throw new Error('This file does not contain a compatible challenge record.');
   }
   for (const key of s.off) {
@@ -41,7 +40,7 @@ export function validate(s) {
   const allowed = new Set(calendar(s).map(r => r.key));
   for (const [key, ends] of Object.entries(s.days)) {
     if (!allowed.has(key) || !Array.isArray(ends) || ends.length > 16 ||
-        !ends.every((end, i) => Number.isSafeInteger(end) && (dateKey(end) === key || utcDate(end) === key) && end >= ORIGINAL_START + BLOCK && (!i || end - ends[i-1] >= BLOCK))) {
+        !ends.every((end, i) => Number.isSafeInteger(end) && dateKey(end) === key && end >= START + BLOCK && (!i || end - ends[i-1] >= BLOCK))) {
       throw new Error('Invalid block history in this record.');
     }
   }
@@ -50,8 +49,7 @@ export function validate(s) {
 export function settle(s, now) {
   if (s.active === null || now < s.active + BLOCK) return;
   const end = s.active + BLOCK;
-  // Preserve a timer started during the original opening morning.
-  const key = dateKey(Math.max(START, end));
+  const key = dateKey(end);
   const row = calendar(s).find(r => r.key === key);
   if (row && row.b < 16) {
     const ends = s.days[key] ||= [];

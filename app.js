@@ -1,7 +1,9 @@
-import {DAY, BLOCK, START, END, dateKey, dayOpening, fresh, validate, calendar, settle, eligible, startBlock, toggleOff, summary, dayScore, potential, weight} from './engine.js?v=3c0f7c6dfa';
-import {PrivateLog} from './github.js?v=87376c1ecb';
+import {DAY, BLOCK, START, END, dateKey, dayOpening, fresh, validate, calendar, settle, eligible, startBlock, toggleOff, summary, dayScore, potential, weight} from './engine.js?v=6055ed6e24';
+import {PrivateLog} from './github.js?v=f577611ee7';
 const $ = id => document.getElementById(id);
-const STATE = 'locked-in.2026-11-28.state', REPO = 'locked-in.2026-11-28.repository';
+const STATE = 'locked-in.' + dateKey(START) + '.state';
+// Keep the existing device preference for the private repository.
+const REPO = 'locked-in.2026-11-28.repository';
 const fmt = (n, digits = 2) => n.toLocaleString('en-IN', {maximumFractionDigits: digits});
 const signed = n => (n > 0 ? '+' : '') + fmt(n);
 const pad = n => String(n).padStart(2, '0');
@@ -88,7 +90,7 @@ function paint(now = Date.now(), force = false) {
   $('start-text').textContent = needsToken ? 'Reconnect private log' : running ? 'Block in progress' : reason === 'Opens at 7:00 a.m. IST' ? 'Opens at 7:00 a.m.' : reason || 'Start focus block';
   $('start').disabled = busy || (!needsToken && (running || !!reason));
   $('cancel').hidden = !running || remaining === 0 || needsToken;
-  let note = now < START ? 'First session opens on 28 November.' : reason === 'Day complete' ? '16 of 16 recorded. Extra work is yours.' : 'Each focus block runs for 25 minutes.';
+  let note = now < START ? 'First session opens on ' + stamp(START,{day:'numeric',month:'long'}) + '.' : reason === 'Day complete' ? '16 of 16 recorded. Extra work is yours.' : 'Each focus block runs for 25 minutes.';
   if (now >= START && !running && !reason && dateKey(now) !== dateKey(now+BLOCK)) note = 'A block started now counts toward tomorrow.';
   if (running) note = dateKey(state.active) !== dateKey(state.active+BLOCK) ? 'This block counts toward the new challenge day.' : 'You can close the page. The block keeps time.';
   $('timer-note').textContent = pollError || milestoneError || note;

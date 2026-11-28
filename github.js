@@ -1,6 +1,7 @@
-import {fresh, validate, settle, dateKey, START} from './engine.js?v=3c0f7c6dfa';
-const BRANCH = 'locked-in-sync-20261128';
-const STATE = 'locked-in/state-20261128.json';
+import {fresh, validate, settle, dateKey, START} from './engine.js?v=6055ed6e24';
+const run = dateKey(START).replaceAll('-', '');
+const BRANCH = 'locked-in-sync-' + run;
+const STATE = 'locked-in/state-' + run + '.json';
 const json = value => JSON.stringify(value, null, 2) + '\n';
 const b64 = value => btoa(json(value)); // State contains only numeric timestamps and ISO dates.
 const exists = s => s.active !== null || s.off.length > 0 || Object.keys(s.days).length > 0;
@@ -71,7 +72,7 @@ export class PrivateLog {
   async milestones(s) {
     for (const [key, ends] of Object.entries(s.days)) {
       if (ends.length !== 16 || this.sent.has(key)) continue;
-      const file = 'locked-in/days/' + key + '.json';
+      const file = 'locked-in/days/' + run + '/' + key + '.json';
       const expected = {challengeStart: dateKey(START), day: key, blocks: 16, focusedMinutes: 400, finishedAt: new Date(ends[15]).toISOString()};
       for (let i = 0; i < 4; i++) {
         const main = await this.api('/git/ref/heads/' + this.main);
