@@ -2,7 +2,7 @@ export const DAY = 86400000;
 export const BLOCK = 25 * 60000;
 // 07:00 IST is 01:30 UTC throughout the challenge.
 const RESET_OFFSET = 90 * 60000;
-export const START = Date.UTC(2026, 10, 29) + RESET_OFFSET;
+export const START = Date.UTC(2026, 10, 30) + RESET_OFFSET;
 export const END = START + 105 * DAY;
 const utcDate = ms => new Date(ms).toISOString().slice(0, 10);
 export const dateKey = ms => utcDate(ms - RESET_OFFSET);

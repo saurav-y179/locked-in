@@ -1,5 +1,5 @@
-import {DAY, BLOCK, START, END, dateKey, dayOpening, fresh, validate, calendar, settle, eligible, startBlock, toggleOff, summary, dayScore, potential, weight} from './engine.js?v=6055ed6e24';
-import {PrivateLog} from './github.js?v=f577611ee7';
+import {DAY, BLOCK, START, END, dateKey, dayOpening, fresh, validate, calendar, settle, eligible, startBlock, toggleOff, summary, dayScore, potential, weight} from './engine.js?v=8015e65b66';
+import {PrivateLog} from './github.js?v=acce918048';
 const $ = id => document.getElementById(id);
 const STATE = 'locked-in.' + dateKey(START) + '.state';
 // Keep the existing device preference for the private repository.
